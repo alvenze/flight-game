@@ -9,7 +9,7 @@ export const VIEW = {
   fovSpread: 1.15, // how wide the ground fan opens toward the viewer
   stripCount: 62, // ground strips drawn from horizon to the bottom edge
   columnCount: 44, // samples across each strip
-  viewDistance: 4200, // metres of terrain visible ahead
+  viewDistance: 3400, // metres of terrain visible ahead
   nearDistance: 14,
 };
 

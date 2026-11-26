@@ -48,9 +48,9 @@ export function applyShotScene(state, request) {
     run.ringsFlown = run.mission.rings.length;
     run.score = 968;
     run.elapsed = 168;
-    plane.x = 26;
-    plane.z = -1420;
-    plane.alt = 118;
+    plane.x = 18;
+    plane.z = 880;
+    plane.alt = 120;
     plane.heading = 0.01;
     plane.pitch = -0.03;
     plane.speed = 35;

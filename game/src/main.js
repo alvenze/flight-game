@@ -89,12 +89,12 @@ function frame(now) {
   state.plane.brake = state.plane.brake && state.phase === 'flying' ? state.plane.brake : state.plane.brake;
   controls.brake = state.plane.brake;
 
+  const frameWind = windAt(state.run, state.time);
+  setWindText(`${Math.round(frameWind.strength * 1.94)} kt`);
   if (state.phase === 'flying') {
     const plane = state.plane;
     const prev = { x: plane.x, z: plane.z, alt: plane.alt };
-    const wind = windAt(state.run, state.time);
-    setWindText(`${Math.round(wind.strength * 1.94)} kt`);
-    stepPlane(plane, controls, dt, wind);
+    stepPlane(plane, controls, dt, frameWind);
     state.run.elapsed += dt;
 
     const flown = checkRing(state.run, plane, prev);

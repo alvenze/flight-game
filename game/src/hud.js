@@ -301,7 +301,7 @@ function drawCompassStrip(ctx, x, y, w, plane) {
   const deg = headingDegrees(plane);
   ctx.font = 'bold 12px ui-monospace, monospace';
   ctx.textAlign = 'center';
-  for (let off = -60; off <= 60; off += 10) {
+  for (let off = -40; off <= 40; off += 10) {
     let d = Math.round((deg + off) / 10) * 10;
     const px = x + w / 2 + (d - deg) * 2.4;
     d = ((d % 360) + 360) % 360;

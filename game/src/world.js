@@ -30,12 +30,15 @@ export function terrainHeight(x, z) {
   const detail = fbm2(wx * 0.0021 + 11.0, wz * 0.0021 + 5.0);
   let h = 12 + broad * 120 + detail * 16;
 
-  const rimN = smoothstep(1500, 3400, wz);
-  const rimE = smoothstep(1900, 3600, wx);
-  const rimW = smoothstep(-1900, -3600, wx);
-  h += rimN * 460 * (0.6 + broad * 0.7);
-  h += rimE * 300 * (0.5 + detail * 0.6);
-  h += rimW * 260 * (0.5 + detail * 0.6);
+  // The rim follows its own very low-frequency profile, so the skyline
+  // rolls like a ridge instead of spiking from column to column.
+  const rimProfile = fbm2(wx * 0.00016 + 9.0, wz * 0.00016 + 2.0);
+  const rimN = smoothstep(1700, 3600, wz);
+  const rimE = smoothstep(2100, 3800, wx);
+  const rimW = smoothstep(-2100, -3800, wx);
+  h += rimN * 340 * (0.55 + rimProfile * 0.65);
+  h += rimE * 150 * (0.5 + rimProfile * 0.6);
+  h += rimW * 140 * (0.5 + rimProfile * 0.6);
 
   // Carve the river bed and the lake basin down to the water.
   const riverDist = Math.abs(wx - riverCenterX(wz));
@@ -43,11 +46,14 @@ export function terrainHeight(x, z) {
   const lakeDist = Math.hypot(wx - WORLD.lake.x, wz - WORLD.lake.z);
   h = Math.min(h, mix(h, 2.0, smoothstep(WORLD.lake.radius, WORLD.lake.radius * 0.45, lakeDist)));
 
-  // Flatten the airfield.
+  // Flatten the airfield, with a wide gentle plain around it so the
+  // strip sits in a believable bowl of flat farmland.
   const dx = Math.abs(wx - RUNWAY.x);
   const dz = Math.abs(wz - RUNWAY.z);
   const apron = smoothstep(210, 90, Math.max(dx, dz - RUNWAY.length / 2));
   h = mix(h, 14, apron);
+  const plainDist = Math.hypot(wx - RUNWAY.x, wz - RUNWAY.z);
+  h = mix(h, Math.min(h, 26), smoothstep(820, 330, plainDist));
   return h;
 }
 

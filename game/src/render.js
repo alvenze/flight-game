@@ -158,15 +158,33 @@ function drawGround(ctx, plane, horizonY) {
       const wx = plane.x + fwd.x * depth + rightX * lat;
       const wz = plane.z + fwd.z * depth + rightZ * lat;
       const h = terrainHeight(wx, wz);
-      const p = project(plane, wx, wz, h);
-      row.push({ sx: p ? p.sx : 0, sy: p ? p.sy : horizonY, wx, wz, depth });
+      row.push({ h, wx, wz, depth });
+    }
+    // Smooth the skyline: at grazing angles one column can tower over
+    // its neighbours and read as a spike, so the heights used for
+    // projection get two passes of lateral blur (colours stay per-cell).
+    for (let pass = 0; pass < 2; pass++) {
+      const src = row.map((c) => c.h);
+      for (let j = 0; j < row.length; j++) {
+        const prev = src[Math.max(0, j - 1)];
+        const next = src[Math.min(row.length - 1, j + 1)];
+        row[j].h = (prev + src[j] * 2 + next) / 4;
+      }
+    }
+    for (let j = 0; j < row.length; j++) {
+      const h = row[j].h;
+      const p = project(plane, row[j].wx, row[j].wz, h);
+      row[j].sx = p ? p.sx : 0;
+      // Cap how far the skyline may rise above the horizon, so distant
+      // rim mountains read as a ridge, not as sails.
+      row[j].sy = p ? Math.max(p.sy, horizonY - 175) : horizonY;
     }
     rows.push(row);
   }
   for (let i = 0; i < VIEW.stripCount; i++) {
     const near = rows[i];
     const far = rows[i + 1];
-    const fogT = Math.min(1, i / VIEW.stripCount) ** 1.6;
+    const fogT = Math.min(1, (i / VIEW.stripCount) * 1.18) ** 1.35;
     for (let j = 0; j < VIEW.columnCount; j++) {
       const a = near[j];
       const b = near[j + 1];
@@ -378,6 +396,7 @@ function drawRings(ctx, state) {
   for (const { r, i } of order) {
     const p = project(plane, r.x, r.z, r.alt);
     if (!p || p.depth > VIEW.viewDistance) continue;
+    if (i < run.ringIndex && p.depth > 1600) continue; // flown rings fade out
     const radPx = r.radius * p.scale;
     if (radPx < 3 || radPx > 2600) continue;
     const isNext = i === run.ringIndex;
