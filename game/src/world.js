@@ -28,7 +28,7 @@ export function terrainHeight(x, z) {
   const wz = wrapCoord(z);
   const broad = fbm2(wx * 0.00035 + 3.1, wz * 0.00035 + 8.4);
   const detail = fbm2(wx * 0.0021 + 11.0, wz * 0.0021 + 5.0);
-  let h = 12 + broad * 120 + detail * 16;
+  let h = 12 + broad * 120 + detail * 9;
 
   // The rim follows its own very low-frequency profile, so the skyline
   // rolls like a ridge instead of spiking from column to column.

@@ -599,7 +599,7 @@ function drawCockpitFrame(ctx, plane, time) {
   ctx.save();
   ctx.translate(VIEW.width / 2, VIEW.height * 0.66);
   ctx.rotate(plane.roll * 0.1);
-  ctx.fillRect(-14, -VIEW.height * 0.66, 28, VIEW.height * 0.30);
+  ctx.fillRect(-9, -VIEW.height * 0.66, 18, VIEW.height * 0.17);
   ctx.restore();
   ctx.fillRect(0, 0, 54, VIEW.height * 0.62);
   ctx.fillRect(VIEW.width - 54, 0, 54, VIEW.height * 0.62);
